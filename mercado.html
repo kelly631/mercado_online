@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mercado Online</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f8f9fa;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+    .produtos, .carrinho {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .produto, .item-carrinho {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 10px;
+      width: 220px;
+      text-align: center;
+      box-shadow: 2px 2px 10px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease;
+    }
+    .produto:hover, .item-carrinho:hover {
+      transform: scale(1.05);
+    }
+    button {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      margin-top: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #total {
+      font-size: 1.4em;
+      font-weight: bold;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .empty {
+      text-align: center;
+      color: #666;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mercado Online</h1>
+
+    <h2>Produtos</h2>
+    <div class="produtos" id="listaProdutos"></div>
+
+    <h2>Carrinho</h2>
+    <div class="carrinho" id="carrinho"></div>
+    <p id="total">Total: R$ 0,00</p>
+    <div style="text-align:center;">
+      <button onclick="finalizarCompra()">Finalizar Compra</button>
+    </div>
+  </div>
+
+  <script>
+    const produtos = [
+      { id: 1, nome: "Arroz 5kg", preco: 25.90 },
+      { id: 2, nome: "Feijão 1kg", preco: 8.50 },
+      { id: 3, nome: "Óleo de Soja 900ml", preco: 6.90 },
+      { id: 4, nome: "Macarrão 500g", preco: 4.50 },
+      { id: 5, nome: "Leite 1L", preco: 5.20 },
+      { id: 6, nome: "Açúcar 1kg", preco: 4.10 },
+      { id: 7, nome: "Café 500g", preco: 12.90 },
+      { id: 8, nome: "Farinha de Trigo 1kg", preco: 6.20 },
+      { id: 9, nome: "Sal 1kg", preco: 2.50 },
+      { id: 10, nome: "Biscoito Recheado 140g", preco: 3.70 },
+      { id: 11, nome: "Achocolatado 400g", preco: 7.90 },
+      { id: 12, nome: "Sabonete", preco: 2.30 },
+      { id: 13, nome: "Shampoo 300ml", preco: 15.50 },
+      { id: 14, nome: "Condicionador 300ml", preco: 16.00 },
+      { id: 15, nome: "Detergente 500ml", preco: 2.80 },
+      { id: 16, nome: "Desinfetante 1L", preco: 7.40 },
+      { id: 17, nome: "Papel Higiênico 12un", preco: 18.90 },
+      { id: 18, nome: "Sabão em Pó 1kg", preco: 9.90 },
+      { id: 19, nome: "Amaciante 2L", preco: 11.70 },
+      { id: 20, nome: "Água Mineral 1.5L", preco: 2.90 },
+      { id: 21, nome: "Refrigerante 2L", preco: 8.20 },
+      { id: 22, nome: "Suco em Caixa 1L", preco: 5.50 },
+      { id: 23, nome: "Manteiga 200g", preco: 7.60 },
+      { id: 24, nome: "Queijo Mussarela 500g", preco: 22.00 },
+      { id: 25, nome: "Presunto 500g", preco: 19.90 },
+      { id: 26, nome: "Frango Congelado 1kg", preco: 14.50 },
+      { id: 27, nome: "Carne Bovina 1kg", preco: 36.90 },
+      { id: 28, nome: "Peixe 1kg", preco: 29.90 },
+      { id: 29, nome: "Batata 1kg", preco: 6.40 },
+      { id: 30, nome: "Tomate 1kg", preco: 7.20 },
+      { id: 31, nome: "Cebola 1kg", preco: 5.80 },
+      { id: 32, nome: "Banana 1kg", preco: 4.90 },
+      { id: 33, nome: "Maçã 1kg", preco: 8.30 },
+      { id: 34, nome: "Laranja 1kg", preco: 6.10 },
+      { id: 35, nome: "Uva 500g", preco: 9.50 },
+      { id: 36, nome: "Pão Francês 1kg", preco: 12.00 },
+      { id: 37, nome: "Bolacha Cream Cracker 200g", preco: 4.60 },
+      { id: 38, nome: "Molho de Tomate 340g", preco: 3.90 },
+      { id: 39, nome: "Maionese 500g", preco: 8.40 },
+      { id: 40, nome: "Ketchup 400g", preco: 6.80 },
+      { id: 41, nome: "Mostarda 200g", preco: 4.70 },
+      { id: 42, nome: "Salsicha 500g", preco: 9.20 },
+      { id: 43, nome: "Linguiça Toscana 1kg", preco: 18.50 },
+      { id: 44, nome: "Ovos 12un", preco: 13.20 },
+      { id: 45, nome: "Massa de Lasanha 500g", preco: 8.90 },
+    ];
+
+    let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+
+    function listarProdutos() {
+      const lista = document.getElementById("listaProdutos");
+      lista.innerHTML = "";
+      produtos.forEach(p => {
+        lista.innerHTML += `
+          <div class="produto">
+            <h3>${p.nome}</h3>
+            <p><strong>Preço:</strong> R$ ${p.preco.toFixed(2)}</p>
+            <button onclick="adicionarCarrinho(${p.id})">Adicionar ao Carrinho</button>
+          </div>
+        `;
+      });
+    }
+
+    function adicionarCarrinho(id) {
+      const produto = produtos.find(p => p.id === id);
+      carrinho.push(produto);
+      salvarCarrinho();
+      mostrarCarrinho();
+    }
+
+    function mostrarCarrinho() {
+      const divCarrinho = document.getElementById("carrinho");
+      divCarrinho.innerHTML = "";
+      let total = 0;
+      if (carrinho.length === 0) {
+        divCarrinho.innerHTML = "<p class='empty'>Seu carrinho está vazio</p>";
+      } else {
+        carrinho.forEach((item, index) => {
+          total += item.preco;
+          divCarrinho.innerHTML += `
+            <div class="item-carrinho">
+              <h4>${item.nome}</h4>
+              <p>R$ ${item.preco.toFixed(2)}</p>
+              <button onclick="removerCarrinho(${index})">Remover</button>
+            </div>
+          `;
+        });
+      }
+      document.getElementById("total").innerText = `Total: R$ ${total.toFixed(2)}`;
+    }
+
+    function removerCarrinho(index) {
+      carrinho.splice(index, 1);
+      salvarCarrinho();
+      mostrarCarrinho();
+    }
+
+    function finalizarCompra() {
+      if (carrinho.length === 0) {
+        alert("Seu carrinho está vazio!");
+        return;
+      }
+      alert("Compra finalizada com sucesso! Obrigado por comprar no Mercado Online.");
+      carrinho = [];
+      salvarCarrinho();
+      mostrarCarrinho();
+    }
+
+    function salvarCarrinho() {
+      localStorage.setItem("carrinho", JSON.stringify(carrinho));
+    }
+
+    listarProdutos();
+    mostrarCarrinho();
+  </script>
+</body>
+</html>
